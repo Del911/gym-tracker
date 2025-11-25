@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Workout Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        :root {
+            --primary: #4a6cf7;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --border-radius: 10px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #6a11cb);
+            color: white;
+            padding: 20px;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--dark);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+        
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .exercise-list {
+            margin-top: 20px;
+        }
+        
+        .exercise-item {
+            background-color: var(--light);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .exercise-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .exercise-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .exercise-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .timer-container {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb, var(--primary));
+            color: white;
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+        }
+        
+        .timer-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .timer-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .workout-history {
+            margin-top: 30px;
+        }
+        
+        .history-item {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--shadow);
+        }
+        
+        .history-date {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .history-exercises {
+            font-size: 0.9rem;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--secondary);
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab.active {
+            color: var(--primary);
+            background-color: rgba(74, 108, 247, 0.1);
+        }
+        
+        .nav-tab i {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .week-routines {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .day-routine {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .day-routine:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .day-routine.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .day-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .day-exercises {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .routine-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .routine-item {
+            background-color: var(--light);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--secondary);
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .exercise-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .timer-display {
+                font-size: 2.5rem;
+            }
+            
+            .week-routines {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Gym Workout Tracker</h1>
+        <p class="subtitle">Plan weekly routines & track your progress</p>
+    </header>
+    
+    <div class="container">
+        <!-- Current Workout Section -->
+        <div class="card" id="current-workout-section">
+            <div class="section-title">
+                <span>Today's Workout: <span id="current-day">Monday</span></span>
+                <div>
+                    <button class="btn btn-secondary btn-sm" id="load-routine-btn">
+                        <i class="fas fa-download"></i> Load Routine
+                    </button>
+                    <button class="btn" id="add-exercise-btn">
+                        <i class="fas fa-plus"></i> Add Exercise
+                    </button>
+                </div>
+            </div>
+            
+            <div id="exercise-list" class="exercise-list">
+                <div class="empty-state">
+                    <i class="fas fa-dumbbell"></i>
+                    <p>No exercises added yet. Load a routine or add exercises manually!</p>
+                </div>
+            </div>
+            
+            <div class="timer-container">
+                <h3>Rest Timer</h3>
+                <div class="timer-display" id="timer-display">01:00</div>
+                <div class="timer-controls">
+                    <button class="timer-btn" id="start-timer">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button class="timer-btn" id="pause-timer">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="timer-btn" id="reset-timer">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+            
+            <button class="btn btn-success" id="finish-workout" style="width: 100%;">
+                <i class="fas fa-flag-checkered"></i> Finish Workout
+            </button>
+        </div>
+        
+        <!-- Weekly Routines Section -->
+        <div class="card" id="weekly-routines-section" style="display: none;">
+            <div class="section-title">
+                <span>Weekly Routines</span>
+                <button class="btn" id="add-routine-btn">
+                    <i class="fas fa-plus"></i> New Routine
+                </button>
+            </div>
+            
+            <div class="week-routines">
+                <div class="day-routine" data-day="monday">
+                    <div class="day-name">Monday</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+                <div class="day-routine" data-day="tuesday">
+                    <div class="day-name">Tuesday</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+                <div class="day-routine" data-day="wednesday">
+                    <div class="day-name">Wednesday</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+                <div class="day-routine" data-day="thursday">
+                    <div class="day-name">Thursday</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+                <div class="day-routine" data-day="friday">
+                    <div class="day-name">Friday</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+                <div class="day-routine" data-day="saturday">
+                    <div class="day-name">Saturday</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+                <div class="day-routine" data-day="sunday">
+                    <div class="day-name">Sunday</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+                <div class="day-routine" data-day="custom">
+                    <div class="day-name">Custom</div>
+                    <div class="day-exercises">0 exercises</div>
+                </div>
+            </div>
+            
+            <div id="routine-exercises">
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>Select a day to view or edit its routine</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Workout History Section -->
+        <div class="card" id="workout-history-section" style="display: none;">
+            <div class="section-title">
+                <span>Workout History</span>
+            </div>
+            
+            <div id="history-list" class="workout-history">
+                <div class="empty-state">
+                    <i class="fas fa-history"></i>
+                    <p>No workout history yet. Complete your first workout to see it here!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Exercise Modal -->
+    <div class="modal" id="add-exercise-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Exercise</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="exercise-name">Exercise Name</label>
+                <input type="text" id="exercise-name" placeholder="e.g., Bench Press">
+            </div>
+            
+            <div class="form-group">
+                <label for="exercise-weight">Weight (kg/lbs)</label>
+                <input type="number" id="exercise-weight" placeholder="e.g., 50">
+            </div>
+            
+            <div class="form-group">
+                <label for="exercise-reps">Repetitions</label>
+                <input type="number" id="exercise-reps" placeholder="e.g., 10">
+            </div>
+            
+            <div class="form-group">
+                <label for="exercise-sets">Sets</label>
+                <input type="number" id="exercise-sets" placeholder="e.g., 3">
+            </div>
+            
+            <div class="form-group">
+                <label for="exercise-notes">Notes (Optional)</label>
+                <textarea id="exercise-notes" placeholder="Any additional notes"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-secondary" id="cancel-exercise" style="flex: 1;">
+                    Cancel
+                </button>
+                <button class="btn" id="save-exercise" style="flex: 1;">
+                    Save Exercise
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Load Routine Modal -->
+    <div class="modal" id="load-routine-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Load Routine</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <p>Select a routine to load into your current workout:</p>
+            
+            <div id="routine-options" style="margin: 20px 0;">
+                <!-- Routine options will be populated here -->
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-secondary" id="cancel-load-routine" style="flex: 1;">
+                    Cancel
+                </button>
+                <button class="btn" id="confirm-load-routine" style="flex: 1;">
+                    Load Routine
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="nav-tabs">
+            <a href="#" class="nav-tab active" data-tab="current-workout">
+                <i class="fas fa-dumbbell"></i>
+                <span>Workout</span>
+            </a>
+            <a href="#" class="nav-tab" data-tab="weekly-routines">
+                <i class="fas fa-calendar-week"></i>
+                <span>Routines</span>
+            </a>
+            <a href="#" class="nav-tab" data-tab="workout-history">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </a>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const currentWorkoutSection = document.getElementById('current-workout-section');
+        const weeklyRoutinesSection = document.getElementById('weekly-routines-section');
+        const workoutHistorySection = document.getElementById('workout-history-section');
+        const exerciseList = document.getElementById('exercise-list');
+        const historyList = document.getElementById('history-list');
+        const routineExercises = document.getElementById('routine-exercises');
+        const addExerciseBtn = document.getElementById('add-exercise-btn');
+        const addRoutineBtn = document.getElementById('add-routine-btn');
+        const loadRoutineBtn = document.getElementById('load-routine-btn');
+        const finishWorkoutBtn = document.getElementById('finish-workout');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const dayRoutines = document.querySelectorAll('.day-routine');
+        const currentDayElement = document.getElementById('current-day');
+        
+        // Modal Elements
+        const addExerciseModal = document.getElementById('add-exercise-modal');
+        const loadRoutineModal = document.getElementById('load-routine-modal');
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+        const cancelExerciseBtn = document.getElementById('cancel-exercise');
+        const saveExerciseBtn = document.getElementById('save-exercise');
+        const cancelLoadRoutineBtn = document.getElementById('cancel-load-routine');
+        const confirmLoadRoutineBtn = document.getElementById('confirm-load-routine');
+        const routineOptions = document.getElementById('routine-options');
+        
+        // Timer Elements
+        const timerDisplay = document.getElementById('timer-display');
+        const startTimerBtn = document.getElementById('start-timer');
+        const pauseTimerBtn = document.getElementById('pause-timer');
+        const resetTimerBtn = document.getElementById('reset-timer');
+        
+        // Timer Variables
+        let timerInterval;
+        let timerSeconds = 60;
+        let isTimerRunning = false;
+        
+        // Data
+        let currentExercises = [];
+        let workoutHistory = JSON.parse(localStorage.getItem('workoutHistory')) || [];
+        let weeklyRoutines = JSON.parse(localStorage.getItem('weeklyRoutines')) || {
+            monday: { name: "Monday", exercises: [] },
+            tuesday: { name: "Tuesday", exercises: [] },
+            wednesday: { name: "Wednesday", exercises: [] },
+            thursday: { name: "Thursday", exercises: [] },
+            friday: { name: "Friday", exercises: [] },
+            saturday: { name: "Saturday", exercises: [] },
+            sunday: { name: "Sunday", exercises: [] },
+            custom: { name: "Custom", exercises: [] }
+        };
+        
+        let selectedDay = 'monday';
+        let selectedRoutineToLoad = null;
+        
+        // Days of the week
+        const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        
+        // Initialize the app
+        function init() {
+            // Set current day
+            const today = new Date().getDay();
+            currentDayElement.textContent = days[today].charAt(0).toUpperCase() + days[today].slice(1);
+            
+            updateExerciseList();
+            updateHistoryList();
+            updateRoutineDisplays();
+            updateTimerDisplay();
+            
+            // Event Listeners
+            addExerciseBtn.addEventListener('click', () => showModal(addExerciseModal));
+            addRoutineBtn.addEventListener('click', addRoutineExercise);
+            loadRoutineBtn.addEventListener('click', showLoadRoutineModal);
+            finishWorkoutBtn.addEventListener('click', finishWorkout);
+            
+            // Timer Event Listeners
+            startTimerBtn.addEventListener('click', startTimer);
+            pauseTimerBtn.addEventListener('click', pauseTimer);
+            resetTimerBtn.addEventListener('click', resetTimer);
+            
+            // Modal Event Listeners
+            closeModalButtons.forEach(btn => {
+                btn.addEventListener('click', closeAllModals);
+            });
+            
+            cancelExerciseBtn.addEventListener('click', closeAllModals);
+            saveExerciseBtn.addEventListener('click', saveExercise);
+            
+            cancelLoadRoutineBtn.addEventListener('click', closeAllModals);
+            confirmLoadRoutineBtn.addEventListener('click', loadRoutine);
+            
+            // Navigation
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabName = this.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    navTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding section
+                    currentWorkoutSection.style.display = 'none';
+                    weeklyRoutinesSection.style.display = 'none';
+                    workoutHistorySection.style.display = 'none';
+                    
+                    if (tabName === 'current-workout') {
+                        currentWorkoutSection.style.display = 'block';
+                    } else if (tabName === 'weekly-routines') {
+                        weeklyRoutinesSection.style.display = 'block';
+                    } else if (tabName === 'workout-history') {
+                        workoutHistorySection.style.display = 'block';
+                    }
+                });
+            });
+            
+            // Day routine selection
+            dayRoutines.forEach(routine => {
+                routine.addEventListener('click', function() {
+                    const day = this.getAttribute('data-day');
+                    
+                    // Update active day
+                    dayRoutines.forEach(r => r.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    selectedDay = day;
+                    updateRoutineExercisesDisplay();
+                });
+            });
+            
+            // Set Monday as active by default
+            document.querySelector('.day-routine[data-day="monday"]').classList.add('active');
+        }
+        
+        // Modal Functions
+        function showModal(modal) {
+            modal.style.display = 'flex';
+        }
+        
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+        
+        function showLoadRoutineModal() {
+            // Populate routine options
+            routineOptions.innerHTML = '';
+            
+            Object.keys(weeklyRoutines).forEach(day => {
+                const routine = weeklyRoutines[day];
+                if (routine.exercises.length > 0) {
+                    const option = document.createElement('div');
+                    option.className = 'routine-item';
+                    option.innerHTML = `
+                        <div class="exercise-header">
+                            <div class="exercise-name">${routine.name}</div>
+                            <div>${routine.exercises.length} exercises</div>
+                        </div>
+                    `;
+                    option.addEventListener('click', () => {
+                        // Remove active class from all options
+                        document.querySelectorAll('.routine-item').forEach(item => {
+                            item.style.borderLeftColor = 'var(--warning)';
+                        });
+                        // Add active class to selected option
+                        option.style.borderLeftColor = 'var(--success)';
+                        selectedRoutineToLoad = day;
+                    });
+                    
+                    routineOptions.appendChild(option);
+                }
+            });
+            
+            if (routineOptions.innerHTML === '') {
+                routineOptions.innerHTML = '<p>No routines saved yet. Create routines in the "Routines" tab first.</p>';
+            }
+            
+            showModal(loadRoutineModal);
+        }
+        
+        // Save a new exercise
+        function saveExercise() {
+            const name = document.getElementById('exercise-name').value;
+            const weight = document.getElementById('exercise-weight').value;
+            const reps = document.getElementById('exercise-reps').value;
+            const sets = document.getElementById('exercise-sets').value;
+            const notes = document.getElementById('exercise-notes').value;
+            
+            if (!name || !weight || !reps || !sets) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const exercise = {
+                id: Date.now(),
+                name,
+                weight: parseFloat(weight),
+                reps: parseInt(reps),
+                sets: parseInt(sets),
+                notes
+            };
+            
+            // Check which section we're in
+            const activeTab = document.querySelector('.nav-tab.active').getAttribute('data-tab');
+            
+            if (activeTab === 'current-workout') {
+                currentExercises.push(exercise);
+                updateExerciseList();
+            } else if (activeTab === 'weekly-routines') {
+                weeklyRoutines[selectedDay].exercises.push(exercise);
+                saveRoutinesToStorage();
+                updateRoutineExercisesDisplay();
+                updateRoutineDisplays();
+            }
+            
+            closeAllModals();
+            
+            // Clear form
+            document.getElementById('exercise-name').value = '';
+            document.getElementById('exercise-weight').value = '';
+            document.getElementById('exercise-reps').value = '';
+            document.getElementById('exercise-sets').value = '';
+            document.getElementById('exercise-notes').value = '';
+        }
+        
+        // Add exercise to routine
+        function addRoutineExercise() {
+            showModal(addExerciseModal);
+        }
+        
+        // Load a routine into current workout
+        function loadRoutine() {
+            if (!selectedRoutineToLoad) {
+                alert('Please select a routine to load');
+                return;
+            }
+            
+            const routine = weeklyRoutines[selectedRoutineToLoad];
+            currentExercises = JSON.parse(JSON.stringify(routine.exercises)); // Deep copy
+            
+            updateExerciseList();
+            closeAllModals();
+            
+            // Switch to workout tab
+            document.querySelector('.nav-tab[data-tab="current-workout"]').click();
+        }
+        
+        // Update the exercise list display
+        function updateExerciseList() {
+            if (currentExercises.length === 0) {
+                exerciseList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-dumbbell"></i>
+                        <p>No exercises added yet. Load a routine or add exercises manually!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            exerciseList.innerHTML = '';
+            
+            currentExercises.forEach(exercise => {
+                const exerciseElement = document.createElement('div');
+                exerciseElement.className = 'exercise-item';
+                exerciseElement.innerHTML = `
+                    <div class="exercise-header">
+                        <div class="exercise-name">${exercise.name}</div>
+                        <div class="exercise-actions">
+                            <button class="btn btn-danger btn-sm" onclick="deleteExercise(${exercise.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="exercise-details">
+                        <div><strong>Weight:</strong> ${exercise.weight} kg/lbs</div>
+                        <div><strong>Reps:</strong> ${exercise.reps}</div>
+                        <div><strong>Sets:</strong> ${exercise.sets}</div>
+                        <div><strong>Total Volume:</strong> ${exercise.weight * exercise.reps * exercise.sets} kg/lbs</div>
+                    </div>
+                    ${exercise.notes ? `<div><strong>Notes:</strong> ${exercise.notes}</div>` : ''}
+                `;
+                
+                exerciseList.appendChild(exerciseElement);
+            });
+        }
+        
+        // Update routine exercises display
+        function updateRoutineExercisesDisplay() {
+            const routine = weeklyRoutines[selectedDay];
+            
+            if (routine.exercises.length === 0) {
+                routineExercises.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>No exercises in this routine yet. Add your first exercise!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            routineExercises.innerHTML = '';
+            
+            routine.exercises.forEach(exercise => {
+                const exerciseElement = document.createElement('div');
+                exerciseElement.className = 'exercise-item';
+                exerciseElement.innerHTML = `
+                    <div class="exercise-header">
+                        <div class="exercise-name">${exercise.name}</div>
+                        <div class="exercise-actions">
+                            <button class="btn btn-danger btn-sm" onclick="deleteRoutineExercise('${selectedDay}', ${exercise.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="exercise-details">
+                        <div><strong>Weight:</strong> ${exercise.weight} kg/lbs</div>
+                        <div><strong>Reps:</strong> ${exercise.reps}</div>
+                        <div><strong>Sets:</strong> ${exercise.sets}</div>
+                        <div><strong>Total Volume:</strong> ${exercise.weight * exercise.reps * exercise.sets} kg/lbs</div>
+                    </div>
+                    ${exercise.notes ? `<div><strong>Notes:</strong> ${exercise.notes}</div>` : ''}
+                `;
+                
+                routineExercises.appendChild(exerciseElement);
+            });
+        }
+        
+        // Update routine displays (day cards)
+        function updateRoutineDisplays() {
+            dayRoutines.forEach(routine => {
+                const day = routine.getAttribute('data-day');
+                const exerciseCount = weeklyRoutines[day].exercises.length;
+                routine.querySelector('.day-exercises').textContent = `${exerciseCount} exercise${exerciseCount !== 1 ? 's' : ''}`;
+            });
+            
+            saveRoutinesToStorage();
+        }
+        
+        // Delete an exercise from current workout
+        function deleteExercise(id) {
+            currentExercises = currentExercises.filter(exercise => exercise.id !== id);
+            updateExerciseList();
+        }
+        
+        // Delete an exercise from a routine
+        function deleteRoutineExercise(day, id) {
+            weeklyRoutines[day].exercises = weeklyRoutines[day].exercises.filter(exercise => exercise.id !== id);
+            updateRoutineExercisesDisplay();
+            updateRoutineDisplays();
+        }
+        
+        // Finish the current workout
+        function finishWorkout() {
+            if (currentExercises.length === 0) {
+                alert('Add at least one exercise to finish your workout');
+                return;
+            }
+            
+            const workout = {
+                date: new Date().toLocaleDateString(),
+                day: currentDayElement.textContent,
+                exercises: [...currentExercises]
+            };
+            
+            workoutHistory.unshift(workout);
+            saveHistoryToStorage();
+            
+            currentExercises = [];
+            updateExerciseList();
+            updateHistoryList();
+            
+            alert('Workout saved successfully!');
+        }
+        
+        // Update the workout history display
+        function updateHistoryList() {
+            if (workoutHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <p>No workout history yet. Complete your first workout to see it here!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            
+            workoutHistory.forEach(workout => {
+                const historyElement = document.createElement('div');
+                historyElement.className = 'history-item';
+                
+                let exercisesHTML = '';
+                workout.exercises.forEach(exercise => {
+                    exercisesHTML += `
+                        <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
+                            <div><strong>${exercise.name}</strong></div>
+                            <div>${exercise.sets} sets × ${exercise.reps} reps × ${exercise.weight} kg/lbs</div>
+                            ${exercise.notes ? `<div><em>${exercise.notes}</em></div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                historyElement.innerHTML = `
+                    <div class="history-date">${workout.date} - ${workout.day}</div>
+                    <div class="history-exercises">
+                        ${exercisesHTML}
+                    </div>
+                `;
+                
+                historyList.appendChild(historyElement);
+            });
+        }
+        
+        // Timer Functions
+        function startTimer() {
+            if (isTimerRunning) return;
+            
+            isTimerRunning = true;
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    // Timer completed - play a sound if available
+                    if (typeof navigator.vibrate === 'function') {
+                        navigator.vibrate([200, 100, 200]);
+                    }
+                }
+            }, 1000);
+        }
+        
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+        }
+        
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 60;
+            updateTimerDisplay();
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Storage Functions
+        function saveHistoryToStorage() {
+            localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
+        }
+        
+        function saveRoutinesToStorage() {
+            localStorage.setItem('weeklyRoutines', JSON.stringify(weeklyRoutines));
+        }
+        
+        // Initialize the app when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

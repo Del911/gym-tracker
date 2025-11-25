@@ -1061,10 +1061,298 @@
             }
         }
         
+        // Delete an exercise from current workout
+        function deleteExercise(id) {
+            currentExercises = currentExercises.filter(exercise => exercise.id !== id);
+            updateExerciseList();
+        }
+        
         // Update routine exercises display
         function updateRoutineExercisesDisplay() {
             const routine = weeklyRoutines[selectedDay];
             
             if (routine.exercises.length === 0) {
                 routineExercises.innerHTML = `
-                    <div class="empty-state
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>No hay ejercicios en esta rutina todavía. ¡Añade tu primer ejercicio!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            routineExercises.innerHTML = '';
+            
+            routine.exercises.forEach(exercise => {
+                const exerciseElement = document.createElement('div');
+                exerciseElement.className = 'exercise-item';
+                exerciseElement.innerHTML = `
+                    <div class="exercise-header">
+                        <div class="exercise-name">${exercise.name}</div>
+                        <div class="exercise-actions">
+                            <button class="btn btn-danger btn-sm" onclick="deleteRoutineExercise('${selectedDay}', ${exercise.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="exercise-details">
+                        <div><strong>Peso:</strong> ${exercise.weight} kg/lbs</div>
+                        <div><strong>Reps:</strong> ${exercise.reps}</div>
+                        <div><strong>Series:</strong> ${exercise.sets}</div>
+                        <div><strong>Volumen Total:</strong> ${exercise.weight * exercise.reps * exercise.sets} kg/lbs</div>
+                    </div>
+                    ${exercise.notes ? `<div><strong>Notas:</strong> ${exercise.notes}</div>` : ''}
+                `;
+                
+                routineExercises.appendChild(exerciseElement);
+            });
+        }
+        
+        // Delete an exercise from a routine
+        function deleteRoutineExercise(day, id) {
+            weeklyRoutines[day].exercises = weeklyRoutines[day].exercises.filter(exercise => exercise.id !== id);
+            updateRoutineExercisesDisplay();
+            updateRoutineDisplays();
+        }
+        
+        // Update routine displays (day cards)
+        function updateRoutineDisplays() {
+            dayRoutines.forEach(routine => {
+                const day = routine.getAttribute('data-day');
+                const exerciseCount = weeklyRoutines[day].exercises.length;
+                routine.querySelector('.day-exercises').textContent = `${exerciseCount} ejercicio${exerciseCount !== 1 ? 's' : ''}`;
+            });
+            
+            saveRoutinesToStorage();
+        }
+        
+        // Finish the current workout
+        function finishWorkout() {
+            if (currentExercises.length === 0) {
+                alert('Añade al menos un ejercicio para guardar el entrenamiento');
+                return;
+            }
+            
+            // Stop workout timer if running
+            if (isWorkoutRunning) {
+                stopWorkoutTimer();
+            }
+            
+            const completedExercises = currentExercises.filter(exercise => exercise.completed);
+            
+            if (completedExercises.length === 0) {
+                if (!confirm('No has completado ningún ejercicio. ¿Quieres guardar el entrenamiento de todas formas?')) {
+                    return;
+                }
+            }
+            
+            const workout = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('es-ES'),
+                day: currentDayElement.textContent,
+                totalTime: formatTime(totalWorkoutTime),
+                activeTime: formatTime(totalActiveTime),
+                restTime: formatTime(totalRestTime),
+                exercises: [...currentExercises]
+            };
+            
+            workoutHistory.unshift(workout);
+            saveHistoryToStorage();
+            
+            currentExercises = [];
+            totalWorkoutTime = 0;
+            totalActiveTime = 0;
+            totalRestTime = 0;
+            updateExerciseList();
+            updateHistoryList();
+            resetWorkoutTimerDisplay();
+            
+            alert('¡Entrenamiento guardado exitosamente!');
+        }
+        
+        // Update the workout history display
+        function updateHistoryList() {
+            if (workoutHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-history"></i>
+                        <p>No hay historial de entrenamientos todavía. ¡Completa tu primer entrenamiento!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            
+            workoutHistory.forEach(workout => {
+                const historyElement = document.createElement('div');
+                historyElement.className = 'history-item';
+                
+                let exercisesHTML = '';
+                workout.exercises.forEach(exercise => {
+                    const status = exercise.completed ? '✅' : '⏳';
+                    exercisesHTML += `
+                        <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
+                            <div><strong>${status} ${exercise.name}</strong></div>
+                            <div>${exercise.completed ? 
+                                `${exercise.actualSets} series × ${exercise.actualReps} reps × ${exercise.actualWeight} kg/lbs` :
+                                `${exercise.sets} series × ${exercise.reps} reps × ${exercise.weight} kg/lbs (planeado)`
+                            }</div>
+                            ${exercise.notes && exercise.completed ? `<div><em>${exercise.notes}</em></div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                historyElement.innerHTML = `
+                    <div class="history-date">
+                        <span>${workout.date} - ${workout.day}</span>
+                        <button class="btn btn-danger btn-sm" onclick="deleteWorkout(${workout.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="history-time-info">
+                        <div class="time-badge">Total: ${workout.totalTime}</div>
+                        <div class="time-badge">Activo: ${workout.activeTime}</div>
+                        <div class="time-badge">Descanso: ${workout.restTime}</div>
+                    </div>
+                    <div class="history-exercises">
+                        ${exercisesHTML}
+                    </div>
+                `;
+                
+                historyList.appendChild(historyElement);
+            });
+        }
+        
+        // Delete a workout from history
+        function deleteWorkout(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este entrenamiento del historial?')) {
+                workoutHistory = workoutHistory.filter(workout => workout.id !== id);
+                saveHistoryToStorage();
+                updateHistoryList();
+            }
+        }
+        
+        // Timer Functions
+        function startTimer() {
+            if (isTimerRunning) return;
+            
+            isTimerRunning = true;
+            isResting = true;
+            lastRestStartTime = Date.now();
+            
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    // Timer completed
+                    if (typeof navigator.vibrate === 'function') {
+                        navigator.vibrate([200, 100, 200]);
+                    }
+                    alert('¡Tiempo de descanso terminado!');
+                }
+            }, 1000);
+        }
+        
+        function pauseTimer() {
+            isTimerRunning = false;
+            isResting = false;
+            
+            if (lastRestStartTime && isWorkoutRunning) {
+                const restTime = Date.now() - lastRestStartTime;
+                totalRestTime += restTime;
+                lastRestStartTime = 0;
+            }
+            
+            clearInterval(timerInterval);
+        }
+        
+        function resetTimer() {
+            pauseTimer();
+            timerSeconds = 60;
+            updateTimerDisplay();
+        }
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Workout Timer Functions
+        function startWorkoutTimer() {
+            if (isWorkoutRunning) return;
+            
+            isWorkoutRunning = true;
+            isWorkoutPaused = false;
+            workoutStartTime = Date.now() - totalWorkoutTime;
+            
+            workoutTimerInterval = setInterval(() => {
+                totalWorkoutTime = Date.now() - workoutStartTime;
+                updateWorkoutTimerDisplay();
+            }, 1000);
+        }
+        
+        function pauseWorkoutTimer() {
+            if (!isWorkoutRunning || isWorkoutPaused) return;
+            
+            isWorkoutPaused = true;
+            workoutPauseTime = Date.now();
+            clearInterval(workoutTimerInterval);
+            
+            // Also pause rest timer if running
+            if (isTimerRunning) {
+                pauseTimer();
+            }
+        }
+        
+        function stopWorkoutTimer() {
+            isWorkoutRunning = false;
+            isWorkoutPaused = false;
+            clearInterval(workoutTimerInterval);
+            
+            if (isTimerRunning) {
+                pauseTimer();
+            }
+        }
+        
+        function updateWorkoutTimerDisplay() {
+            workoutTimerDisplay.textContent = formatTime(totalWorkoutTime);
+            
+            // Calculate active time (total time - rest time)
+            const activeTime = totalWorkoutTime - totalRestTime;
+            activeTimeDisplay.textContent = formatTime(activeTime > 0 ? activeTime : 0);
+            restTimeDisplay.textContent = formatTime(totalRestTime);
+        }
+        
+        function resetWorkoutTimerDisplay() {
+            workoutTimerDisplay.textContent = '00:00:00';
+            activeTimeDisplay.textContent = '00:00:00';
+            restTimeDisplay.textContent = '00:00:00';
+        }
+        
+        function formatTime(milliseconds) {
+            const totalSeconds = Math.floor(milliseconds / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Storage Functions
+        function saveHistoryToStorage() {
+            localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
+        }
+        
+        function saveRoutinesToStorage() {
+            localStorage.setItem('weeklyRoutines', JSON.stringify(weeklyRoutines));
+        }
+        
+        // Initialize the app when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

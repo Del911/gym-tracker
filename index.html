@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gym Workout Tracker</title>
+    <title>Gym Workout Tracker Completo</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -19,6 +19,7 @@
             --success: #28a745;
             --danger: #dc3545;
             --warning: #ffc107;
+            --info: #17a2b8;
             --light: #f8f9fa;
             --dark: #343a40;
             --border-radius: 10px;
@@ -105,6 +106,10 @@
         .btn-warning {
             background-color: var(--warning);
             color: var(--dark);
+        }
+        
+        .btn-info {
+            background-color: var(--info);
         }
         
         .btn-secondary {
@@ -219,12 +224,30 @@
             padding: 15px;
             margin-bottom: 15px;
             box-shadow: var(--shadow);
+            border-left: 4px solid var(--success);
         }
         
         .history-date {
             font-weight: 600;
             margin-bottom: 10px;
             color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-time-info {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .time-badge {
+            background: var(--light);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
         }
         
         .history-exercises {
@@ -332,6 +355,34 @@
             border-left: 4px solid var(--warning);
         }
         
+        .workout-timer {
+            background: var(--info);
+            color: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .workout-time-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .time-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .time-stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: var(--border-radius);
+        }
+        
         .modal {
             display: none;
             position: fixed;
@@ -371,6 +422,13 @@
             color: var(--secondary);
         }
         
+        .exercise-performance {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: var(--border-radius);
+        }
+        
         @media (max-width: 600px) {
             .container {
                 padding: 10px;
@@ -387,26 +445,57 @@
             .week-routines {
                 grid-template-columns: repeat(2, 1fr);
             }
+            
+            .time-stats {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
     <header>
-        <h1>Gym Workout Tracker</h1>
-        <p class="subtitle">Plan weekly routines & track your progress</p>
+        <h1>Gym Workout Tracker Completo</h1>
+        <p class="subtitle">Planifica, registra y analiza tus entrenamientos</p>
     </header>
     
     <div class="container">
         <!-- Current Workout Section -->
         <div class="card" id="current-workout-section">
             <div class="section-title">
-                <span>Today's Workout: <span id="current-day">Monday</span></span>
+                <span>Entrenamiento de Hoy: <span id="current-day">Lunes</span></span>
                 <div>
                     <button class="btn btn-secondary btn-sm" id="load-routine-btn">
-                        <i class="fas fa-download"></i> Load Routine
+                        <i class="fas fa-download"></i> Cargar Rutina
                     </button>
                     <button class="btn" id="add-exercise-btn">
-                        <i class="fas fa-plus"></i> Add Exercise
+                        <i class="fas fa-plus"></i> Añadir Ejercicio
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Workout Timer -->
+            <div class="workout-timer">
+                <h3><i class="fas fa-stopwatch"></i> Cronómetro de Entrenamiento</h3>
+                <div class="workout-time-display" id="workout-timer">00:00:00</div>
+                <div class="time-stats">
+                    <div class="time-stat">
+                        <div>Tiempo Activo</div>
+                        <div id="active-time">00:00:00</div>
+                    </div>
+                    <div class="time-stat">
+                        <div>Tiempo Descanso</div>
+                        <div id="rest-time">00:00:00</div>
+                    </div>
+                </div>
+                <div class="timer-controls">
+                    <button class="timer-btn" id="start-workout">
+                        <i class="fas fa-play"></i> Iniciar
+                    </button>
+                    <button class="timer-btn" id="pause-workout">
+                        <i class="fas fa-pause"></i> Pausar
+                    </button>
+                    <button class="timer-btn" id="stop-workout">
+                        <i class="fas fa-stop"></i> Finalizar
                     </button>
                 </div>
             </div>
@@ -414,79 +503,79 @@
             <div id="exercise-list" class="exercise-list">
                 <div class="empty-state">
                     <i class="fas fa-dumbbell"></i>
-                    <p>No exercises added yet. Load a routine or add exercises manually!</p>
+                    <p>No hay ejercicios añadidos. ¡Carga una rutina o añade ejercicios manualmente!</p>
                 </div>
             </div>
             
             <div class="timer-container">
-                <h3>Rest Timer</h3>
+                <h3>Temporizador de Descanso</h3>
                 <div class="timer-display" id="timer-display">01:00</div>
                 <div class="timer-controls">
                     <button class="timer-btn" id="start-timer">
-                        <i class="fas fa-play"></i> Start
+                        <i class="fas fa-play"></i> Iniciar
                     </button>
                     <button class="timer-btn" id="pause-timer">
-                        <i class="fas fa-pause"></i> Pause
+                        <i class="fas fa-pause"></i> Pausar
                     </button>
                     <button class="timer-btn" id="reset-timer">
-                        <i class="fas fa-redo"></i> Reset
+                        <i class="fas fa-redo"></i> Reiniciar
                     </button>
                 </div>
             </div>
             
             <button class="btn btn-success" id="finish-workout" style="width: 100%;">
-                <i class="fas fa-flag-checkered"></i> Finish Workout
+                <i class="fas fa-flag-checkered"></i> Guardar Entrenamiento
             </button>
         </div>
         
         <!-- Weekly Routines Section -->
         <div class="card" id="weekly-routines-section" style="display: none;">
             <div class="section-title">
-                <span>Weekly Routines</span>
+                <span>Rutinas Semanales</span>
                 <button class="btn" id="add-routine-btn">
-                    <i class="fas fa-plus"></i> New Routine
+                    <i class="fas fa-plus"></i> Nueva Rutina
                 </button>
             </div>
             
             <div class="week-routines">
                 <div class="day-routine" data-day="monday">
-                    <div class="day-name">Monday</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Lunes</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
                 <div class="day-routine" data-day="tuesday">
-                    <div class="day-name">Tuesday</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Martes</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
                 <div class="day-routine" data-day="wednesday">
-                    <div class="day-name">Wednesday</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Miércoles</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
                 <div class="day-routine" data-day="thursday">
-                    <div class="day-name">Thursday</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Jueves</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
                 <div class="day-routine" data-day="friday">
-                    <div class="day-name">Friday</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Viernes</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
                 <div class="day-routine" data-day="saturday">
-                    <div class="day-name">Saturday</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Sábado</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
                 <div class="day-routine" data-day="sunday">
-                    <div class="day-name">Sunday</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Domingo</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
                 <div class="day-routine" data-day="custom">
-                    <div class="day-name">Custom</div>
-                    <div class="day-exercises">0 exercises</div>
+                    <div class="day-name">Personalizada</div>
+                    <div class="day-exercises">0 ejercicios</div>
                 </div>
             </div>
             
             <div id="routine-exercises">
                 <div class="empty-state">
                     <i class="fas fa-clipboard-list"></i>
-                    <p>Select a day to view or edit its routine</p>
+                    <p>Selecciona un día para ver o editar su rutina</p>
                 </div>
             </div>
         </div>
@@ -494,13 +583,13 @@
         <!-- Workout History Section -->
         <div class="card" id="workout-history-section" style="display: none;">
             <div class="section-title">
-                <span>Workout History</span>
+                <span>Historial de Entrenamientos</span>
             </div>
             
             <div id="history-list" class="workout-history">
                 <div class="empty-state">
                     <i class="fas fa-history"></i>
-                    <p>No workout history yet. Complete your first workout to see it here!</p>
+                    <p>No hay historial de entrenamientos todavía. ¡Completa tu primer entrenamiento!</p>
                 </div>
             </div>
         </div>
@@ -510,41 +599,41 @@
     <div class="modal" id="add-exercise-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Add Exercise</h3>
+                <h3>Añadir Ejercicio</h3>
                 <button class="close-modal">&times;</button>
             </div>
             
             <div class="form-group">
-                <label for="exercise-name">Exercise Name</label>
-                <input type="text" id="exercise-name" placeholder="e.g., Bench Press">
+                <label for="exercise-name">Nombre del Ejercicio</label>
+                <input type="text" id="exercise-name" placeholder="ej: Press de Banca">
             </div>
             
             <div class="form-group">
-                <label for="exercise-weight">Weight (kg/lbs)</label>
-                <input type="number" id="exercise-weight" placeholder="e.g., 50">
+                <label for="exercise-weight">Peso (kg/lbs)</label>
+                <input type="number" id="exercise-weight" placeholder="ej: 50">
             </div>
             
             <div class="form-group">
-                <label for="exercise-reps">Repetitions</label>
-                <input type="number" id="exercise-reps" placeholder="e.g., 10">
+                <label for="exercise-reps">Repeticiones</label>
+                <input type="number" id="exercise-reps" placeholder="ej: 10">
             </div>
             
             <div class="form-group">
-                <label for="exercise-sets">Sets</label>
-                <input type="number" id="exercise-sets" placeholder="e.g., 3">
+                <label for="exercise-sets">Series</label>
+                <input type="number" id="exercise-sets" placeholder="ej: 3">
             </div>
             
             <div class="form-group">
-                <label for="exercise-notes">Notes (Optional)</label>
-                <textarea id="exercise-notes" placeholder="Any additional notes"></textarea>
+                <label for="exercise-notes">Notas (Opcional)</label>
+                <textarea id="exercise-notes" placeholder="Alguna observación sobre el ejercicio"></textarea>
             </div>
             
             <div style="display: flex; gap: 10px;">
                 <button class="btn btn-secondary" id="cancel-exercise" style="flex: 1;">
-                    Cancel
+                    Cancelar
                 </button>
                 <button class="btn" id="save-exercise" style="flex: 1;">
-                    Save Exercise
+                    Guardar Ejercicio
                 </button>
             </div>
         </div>
@@ -554,22 +643,22 @@
     <div class="modal" id="load-routine-modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Load Routine</h3>
+                <h3>Cargar Rutina</h3>
                 <button class="close-modal">&times;</button>
             </div>
             
-            <p>Select a routine to load into your current workout:</p>
+            <p>Selecciona una rutina para cargar en tu entrenamiento actual:</p>
             
             <div id="routine-options" style="margin: 20px 0;">
-                <!-- Routine options will be populated here -->
+                <!-- Las opciones de rutina se poblarán aquí -->
             </div>
             
             <div style="display: flex; gap: 10px;">
                 <button class="btn btn-secondary" id="cancel-load-routine" style="flex: 1;">
-                    Cancel
+                    Cancelar
                 </button>
                 <button class="btn" id="confirm-load-routine" style="flex: 1;">
-                    Load Routine
+                    Cargar Rutina
                 </button>
             </div>
         </div>
@@ -579,15 +668,15 @@
         <div class="nav-tabs">
             <a href="#" class="nav-tab active" data-tab="current-workout">
                 <i class="fas fa-dumbbell"></i>
-                <span>Workout</span>
+                <span>Entrenar</span>
             </a>
             <a href="#" class="nav-tab" data-tab="weekly-routines">
                 <i class="fas fa-calendar-week"></i>
-                <span>Routines</span>
+                <span>Rutinas</span>
             </a>
             <a href="#" class="nav-tab" data-tab="workout-history">
                 <i class="fas fa-history"></i>
-                <span>History</span>
+                <span>Historial</span>
             </a>
         </div>
     </footer>
@@ -624,30 +713,50 @@
         const pauseTimerBtn = document.getElementById('pause-timer');
         const resetTimerBtn = document.getElementById('reset-timer');
         
+        // Workout Timer Elements
+        const workoutTimerDisplay = document.getElementById('workout-timer');
+        const activeTimeDisplay = document.getElementById('active-time');
+        const restTimeDisplay = document.getElementById('rest-time');
+        const startWorkoutBtn = document.getElementById('start-workout');
+        const pauseWorkoutBtn = document.getElementById('pause-workout');
+        const stopWorkoutBtn = document.getElementById('stop-workout');
+        
         // Timer Variables
         let timerInterval;
         let timerSeconds = 60;
         let isTimerRunning = false;
         
+        // Workout Timer Variables
+        let workoutTimerInterval;
+        let workoutStartTime = 0;
+        let workoutPauseTime = 0;
+        let totalWorkoutTime = 0;
+        let totalActiveTime = 0;
+        let totalRestTime = 0;
+        let isWorkoutRunning = false;
+        let isWorkoutPaused = false;
+        let lastRestStartTime = 0;
+        let isResting = false;
+        
         // Data
         let currentExercises = [];
         let workoutHistory = JSON.parse(localStorage.getItem('workoutHistory')) || [];
         let weeklyRoutines = JSON.parse(localStorage.getItem('weeklyRoutines')) || {
-            monday: { name: "Monday", exercises: [] },
-            tuesday: { name: "Tuesday", exercises: [] },
-            wednesday: { name: "Wednesday", exercises: [] },
-            thursday: { name: "Thursday", exercises: [] },
-            friday: { name: "Friday", exercises: [] },
-            saturday: { name: "Saturday", exercises: [] },
-            sunday: { name: "Sunday", exercises: [] },
-            custom: { name: "Custom", exercises: [] }
+            monday: { name: "Lunes", exercises: [] },
+            tuesday: { name: "Martes", exercises: [] },
+            wednesday: { name: "Miércoles", exercises: [] },
+            thursday: { name: "Jueves", exercises: [] },
+            friday: { name: "Viernes", exercises: [] },
+            saturday: { name: "Sábado", exercises: [] },
+            sunday: { name: "Domingo", exercises: [] },
+            custom: { name: "Personalizada", exercises: [] }
         };
         
         let selectedDay = 'monday';
         let selectedRoutineToLoad = null;
         
         // Days of the week
-        const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
         
         // Initialize the app
         function init() {
@@ -670,6 +779,11 @@
             startTimerBtn.addEventListener('click', startTimer);
             pauseTimerBtn.addEventListener('click', pauseTimer);
             resetTimerBtn.addEventListener('click', resetTimer);
+            
+            // Workout Timer Event Listeners
+            startWorkoutBtn.addEventListener('click', startWorkoutTimer);
+            pauseWorkoutBtn.addEventListener('click', pauseWorkoutTimer);
+            stopWorkoutBtn.addEventListener('click', stopWorkoutTimer);
             
             // Modal Event Listeners
             closeModalButtons.forEach(btn => {
@@ -721,8 +835,8 @@
                 });
             });
             
-            // Set Monday as active by default
-            document.querySelector('.day-routine[data-day="monday"]').classList.add('active');
+            // Set current day as active by default
+            document.querySelector(`.day-routine[data-day="${days[today]}"]`).classList.add('active');
         }
         
         // Modal Functions
@@ -748,7 +862,7 @@
                     option.innerHTML = `
                         <div class="exercise-header">
                             <div class="exercise-name">${routine.name}</div>
-                            <div>${routine.exercises.length} exercises</div>
+                            <div>${routine.exercises.length} ejercicios</div>
                         </div>
                     `;
                     option.addEventListener('click', () => {
@@ -766,7 +880,7 @@
             });
             
             if (routineOptions.innerHTML === '') {
-                routineOptions.innerHTML = '<p>No routines saved yet. Create routines in the "Routines" tab first.</p>';
+                routineOptions.innerHTML = '<p>No hay rutinas guardadas todavía. Crea rutinas en la pestaña "Rutinas" primero.</p>';
             }
             
             showModal(loadRoutineModal);
@@ -781,7 +895,7 @@
             const notes = document.getElementById('exercise-notes').value;
             
             if (!name || !weight || !reps || !sets) {
-                alert('Please fill in all required fields');
+                alert('Por favor completa todos los campos requeridos');
                 return;
             }
             
@@ -791,7 +905,11 @@
                 weight: parseFloat(weight),
                 reps: parseInt(reps),
                 sets: parseInt(sets),
-                notes
+                notes,
+                completed: false,
+                actualWeight: parseFloat(weight),
+                actualReps: parseInt(reps),
+                actualSets: parseInt(sets)
             };
             
             // Check which section we're in
@@ -825,12 +943,20 @@
         // Load a routine into current workout
         function loadRoutine() {
             if (!selectedRoutineToLoad) {
-                alert('Please select a routine to load');
+                alert('Por favor selecciona una rutina para cargar');
                 return;
             }
             
             const routine = weeklyRoutines[selectedRoutineToLoad];
             currentExercises = JSON.parse(JSON.stringify(routine.exercises)); // Deep copy
+            
+            // Reset completion status
+            currentExercises.forEach(exercise => {
+                exercise.completed = false;
+                exercise.actualWeight = exercise.weight;
+                exercise.actualReps = exercise.reps;
+                exercise.actualSets = exercise.sets;
+            });
             
             updateExerciseList();
             closeAllModals();
@@ -845,7 +971,7 @@
                 exerciseList.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-dumbbell"></i>
-                        <p>No exercises added yet. Load a routine or add exercises manually!</p>
+                        <p>No hay ejercicios añadidos. ¡Carga una rutina o añade ejercicios manualmente!</p>
                     </div>
                 `;
                 return;
@@ -856,26 +982,83 @@
             currentExercises.forEach(exercise => {
                 const exerciseElement = document.createElement('div');
                 exerciseElement.className = 'exercise-item';
+                
+                const performanceHTML = exercise.completed ? `
+                    <div class="exercise-performance">
+                        <strong>Realizado:</strong> ${exercise.actualSets} series × ${exercise.actualReps} reps × ${exercise.actualWeight} kg/lbs
+                        ${exercise.notes ? `<br><strong>Notas:</strong> ${exercise.notes}` : ''}
+                    </div>
+                ` : '';
+                
                 exerciseElement.innerHTML = `
                     <div class="exercise-header">
-                        <div class="exercise-name">${exercise.name}</div>
+                        <div class="exercise-name">
+                            ${exercise.completed ? '✅ ' : ''}${exercise.name}
+                        </div>
                         <div class="exercise-actions">
+                            ${!exercise.completed ? `
+                                <button class="btn btn-success btn-sm" onclick="completeExercise(${exercise.id})">
+                                    <i class="fas fa-check"></i> Completar
+                                </button>
+                                <button class="btn btn-warning btn-sm" onclick="editExercisePerformance(${exercise.id})">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                            ` : ''}
                             <button class="btn btn-danger btn-sm" onclick="deleteExercise(${exercise.id})">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
                     </div>
                     <div class="exercise-details">
-                        <div><strong>Weight:</strong> ${exercise.weight} kg/lbs</div>
-                        <div><strong>Reps:</strong> ${exercise.reps}</div>
-                        <div><strong>Sets:</strong> ${exercise.sets}</div>
-                        <div><strong>Total Volume:</strong> ${exercise.weight * exercise.reps * exercise.sets} kg/lbs</div>
+                        <div><strong>Peso Planeado:</strong> ${exercise.weight} kg/lbs</div>
+                        <div><strong>Reps Planeadas:</strong> ${exercise.reps}</div>
+                        <div><strong>Series Planeadas:</strong> ${exercise.sets}</div>
                     </div>
-                    ${exercise.notes ? `<div><strong>Notes:</strong> ${exercise.notes}</div>` : ''}
+                    ${performanceHTML}
                 `;
                 
                 exerciseList.appendChild(exerciseElement);
             });
+        }
+        
+        // Complete an exercise
+        function completeExercise(id) {
+            const exercise = currentExercises.find(e => e.id === id);
+            if (exercise) {
+                exercise.completed = true;
+                exercise.actualWeight = exercise.weight;
+                exercise.actualReps = exercise.reps;
+                exercise.actualSets = exercise.sets;
+                updateExerciseList();
+                
+                // Start rest timer when completing an exercise
+                startTimer();
+            }
+        }
+        
+        // Edit exercise performance
+        function editExercisePerformance(id) {
+            const exercise = currentExercises.find(e => e.id === id);
+            if (exercise) {
+                const newWeight = prompt(`Peso realizado para ${exercise.name}:`, exercise.actualWeight);
+                const newReps = prompt(`Repeticiones realizadas para ${exercise.name}:`, exercise.actualReps);
+                const newSets = prompt(`Series realizadas para ${exercise.name}:`, exercise.actualSets);
+                const newNotes = prompt(`Notas adicionales para ${exercise.name}:`, exercise.notes || '');
+                
+                if (newWeight !== null && newReps !== null && newSets !== null) {
+                    exercise.actualWeight = parseFloat(newWeight);
+                    exercise.actualReps = parseInt(newReps);
+                    exercise.actualSets = parseInt(newSets);
+                    if (newNotes !== null) {
+                        exercise.notes = newNotes;
+                    }
+                    exercise.completed = true;
+                    updateExerciseList();
+                    
+                    // Start rest timer when completing an exercise
+                    startTimer();
+                }
+            }
         }
         
         // Update routine exercises display
@@ -884,175 +1067,4 @@
             
             if (routine.exercises.length === 0) {
                 routineExercises.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-clipboard-list"></i>
-                        <p>No exercises in this routine yet. Add your first exercise!</p>
-                    </div>
-                `;
-                return;
-            }
-            
-            routineExercises.innerHTML = '';
-            
-            routine.exercises.forEach(exercise => {
-                const exerciseElement = document.createElement('div');
-                exerciseElement.className = 'exercise-item';
-                exerciseElement.innerHTML = `
-                    <div class="exercise-header">
-                        <div class="exercise-name">${exercise.name}</div>
-                        <div class="exercise-actions">
-                            <button class="btn btn-danger btn-sm" onclick="deleteRoutineExercise('${selectedDay}', ${exercise.id})">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="exercise-details">
-                        <div><strong>Weight:</strong> ${exercise.weight} kg/lbs</div>
-                        <div><strong>Reps:</strong> ${exercise.reps}</div>
-                        <div><strong>Sets:</strong> ${exercise.sets}</div>
-                        <div><strong>Total Volume:</strong> ${exercise.weight * exercise.reps * exercise.sets} kg/lbs</div>
-                    </div>
-                    ${exercise.notes ? `<div><strong>Notes:</strong> ${exercise.notes}</div>` : ''}
-                `;
-                
-                routineExercises.appendChild(exerciseElement);
-            });
-        }
-        
-        // Update routine displays (day cards)
-        function updateRoutineDisplays() {
-            dayRoutines.forEach(routine => {
-                const day = routine.getAttribute('data-day');
-                const exerciseCount = weeklyRoutines[day].exercises.length;
-                routine.querySelector('.day-exercises').textContent = `${exerciseCount} exercise${exerciseCount !== 1 ? 's' : ''}`;
-            });
-            
-            saveRoutinesToStorage();
-        }
-        
-        // Delete an exercise from current workout
-        function deleteExercise(id) {
-            currentExercises = currentExercises.filter(exercise => exercise.id !== id);
-            updateExerciseList();
-        }
-        
-        // Delete an exercise from a routine
-        function deleteRoutineExercise(day, id) {
-            weeklyRoutines[day].exercises = weeklyRoutines[day].exercises.filter(exercise => exercise.id !== id);
-            updateRoutineExercisesDisplay();
-            updateRoutineDisplays();
-        }
-        
-        // Finish the current workout
-        function finishWorkout() {
-            if (currentExercises.length === 0) {
-                alert('Add at least one exercise to finish your workout');
-                return;
-            }
-            
-            const workout = {
-                date: new Date().toLocaleDateString(),
-                day: currentDayElement.textContent,
-                exercises: [...currentExercises]
-            };
-            
-            workoutHistory.unshift(workout);
-            saveHistoryToStorage();
-            
-            currentExercises = [];
-            updateExerciseList();
-            updateHistoryList();
-            
-            alert('Workout saved successfully!');
-        }
-        
-        // Update the workout history display
-        function updateHistoryList() {
-            if (workoutHistory.length === 0) {
-                historyList.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-history"></i>
-                        <p>No workout history yet. Complete your first workout to see it here!</p>
-                    </div>
-                `;
-                return;
-            }
-            
-            historyList.innerHTML = '';
-            
-            workoutHistory.forEach(workout => {
-                const historyElement = document.createElement('div');
-                historyElement.className = 'history-item';
-                
-                let exercisesHTML = '';
-                workout.exercises.forEach(exercise => {
-                    exercisesHTML += `
-                        <div style="margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #eee;">
-                            <div><strong>${exercise.name}</strong></div>
-                            <div>${exercise.sets} sets × ${exercise.reps} reps × ${exercise.weight} kg/lbs</div>
-                            ${exercise.notes ? `<div><em>${exercise.notes}</em></div>` : ''}
-                        </div>
-                    `;
-                });
-                
-                historyElement.innerHTML = `
-                    <div class="history-date">${workout.date} - ${workout.day}</div>
-                    <div class="history-exercises">
-                        ${exercisesHTML}
-                    </div>
-                `;
-                
-                historyList.appendChild(historyElement);
-            });
-        }
-        
-        // Timer Functions
-        function startTimer() {
-            if (isTimerRunning) return;
-            
-            isTimerRunning = true;
-            timerInterval = setInterval(() => {
-                if (timerSeconds > 0) {
-                    timerSeconds--;
-                    updateTimerDisplay();
-                } else {
-                    pauseTimer();
-                    // Timer completed - play a sound if available
-                    if (typeof navigator.vibrate === 'function') {
-                        navigator.vibrate([200, 100, 200]);
-                    }
-                }
-            }, 1000);
-        }
-        
-        function pauseTimer() {
-            isTimerRunning = false;
-            clearInterval(timerInterval);
-        }
-        
-        function resetTimer() {
-            pauseTimer();
-            timerSeconds = 60;
-            updateTimerDisplay();
-        }
-        
-        function updateTimerDisplay() {
-            const minutes = Math.floor(timerSeconds / 60);
-            const seconds = timerSeconds % 60;
-            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-        }
-        
-        // Storage Functions
-        function saveHistoryToStorage() {
-            localStorage.setItem('workoutHistory', JSON.stringify(workoutHistory));
-        }
-        
-        function saveRoutinesToStorage() {
-            localStorage.setItem('weeklyRoutines', JSON.stringify(weeklyRoutines));
-        }
-        
-        // Initialize the app when the DOM is loaded
-        document.addEventListener('DOMContentLoaded', init);
-    </script>
-</body>
-</html>
+                    <div class="empty-state
